@@ -21,7 +21,7 @@ struct MacBookView: View {
     }
 
     private var lidAngle: Double {
-        effectiveLidOpen ? 0 : 82
+        effectiveLidOpen ? 0 : -82   // negative: the lid folds forward onto the keyboard, not backward
     }
 
     var body: some View {
@@ -42,8 +42,10 @@ struct MacBookView: View {
                             anchorZ: 0,
                             perspective: 0.42
                         )
-                        .opacity(effectiveLidOpen ? 1.0 : 0.94)
-                        .zIndex(1)
+                        // closed: the lid lies on top of the keyboard deck
+                        .offset(y: effectiveLidOpen ? 0 : 13)
+                        .opacity(effectiveLidOpen ? 1.0 : 0.96)
+                        .zIndex(3)
 
                     chassisBase
                         .zIndex(2)
