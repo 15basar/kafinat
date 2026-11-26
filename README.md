@@ -19,6 +19,14 @@ The shortcut `⌃⌥⌘K` turns it on and off from anywhere. If you right-click 
 
 There is no Dock icon and no window. It works in light and dark mode, and when it is idle it uses about 14 MB of memory and almost no CPU.
 
+## The menu bar icon
+
+The icon shows the state at a glance. When it is off, you see a closed laptop. When it is on, the screen is open. It changes color with the menu bar, so it looks right in light and dark mode.
+
+<p align="center">
+  <img src="docs/menubar.png" width="520" alt="Menu bar icon: off and on, on a light and a dark menu bar">
+</p>
+
 ## How it works
 
 The app runs `/usr/bin/caffeinate -d -w <its own PID>`. The `-d` option keeps the display awake. The `-w` option makes `caffeinate` stop when Kafinat stops, so no process stays behind, even if the app crashes or you force quit it. For timed sessions it also uses `-t`.
