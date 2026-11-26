@@ -42,15 +42,23 @@ struct MacBookView: View {
                             anchorZ: 0,
                             perspective: 0.42
                         )
-                        // closed: the lid lies on top of the keyboard deck
-                        .offset(y: effectiveLidOpen ? 0 : 13)
-                        .opacity(effectiveLidOpen ? 1.0 : 0.96)
+                        // the screen fades out as the lid folds down; the closed shell takes over
+                        .opacity(effectiveLidOpen ? 1.0 : 0.0)
                         .zIndex(3)
 
                     chassisBase
                         .zIndex(2)
                 }
+
+                // Fully closed: the lid lies flat and covers the whole keyboard deck, like a real laptop
+                closedLid
+                    .opacity(effectiveLidOpen ? 0.0 : 1.0)
+                    .offset(y: 34)
+                    .allowsHitTesting(false)
+                    .zIndex(4)
             }
+            // a closed laptop is shorter, so it sits in the middle of the area instead of at the bottom
+            .offset(y: effectiveLidOpen ? 0 : -30)
             .frame(width: 184, height: 100)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
@@ -143,6 +151,40 @@ struct MacBookView: View {
             .frame(width: 152, height: 80)
             .offset(y: -10)
             .allowsHitTesting(false)
+    }
+
+    // MARK: - Closed Lid (outer shell, seen from above)
+
+    private var closedLid: some View {
+        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+        let dark = colorScheme == .dark
+        return ZStack {
+            shape.fill(
+                LinearGradient(
+                    colors: dark
+                        ? [Color(red: 0.24, green: 0.24, blue: 0.27), Color(red: 0.15, green: 0.15, blue: 0.17)]
+                        : [Color(red: 0.21, green: 0.21, blue: 0.23), Color(red: 0.12, green: 0.12, blue: 0.14)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            // soft sheen along the front edge
+            shape.fill(
+                LinearGradient(
+                    colors: [Color.white.opacity(0.10), Color.clear],
+                    startPoint: .top,
+                    endPoint: .center
+                )
+            )
+            shape.strokeBorder(Color.white.opacity(dark ? 0.20 : 0.12), lineWidth: 0.5)
+            // thumb notch on the front edge
+            Capsule()
+                .fill(Color.black.opacity(0.45))
+                .frame(width: 21, height: 2)
+                .offset(y: 12)
+        }
+        .frame(width: 140, height: 29)
+        .shadow(color: Color.black.opacity(dark ? 0.5 : 0.26), radius: 4.5, y: 2.5)
     }
 
     // MARK: - Space Black Display Lid
