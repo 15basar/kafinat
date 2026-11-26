@@ -53,12 +53,10 @@ struct MacBookView: View {
                 // Fully closed: the lid lies flat and covers the whole keyboard deck, like a real laptop
                 closedLid
                     .opacity(effectiveLidOpen ? 0.0 : 1.0)
-                    .offset(y: 34)
+                    .offset(y: 32)
                     .allowsHitTesting(false)
                     .zIndex(4)
             }
-            // a closed laptop is shorter, so it sits in the middle of the area instead of at the bottom
-            .offset(y: effectiveLidOpen ? 0 : -30)
             .frame(width: 184, height: 100)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
@@ -156,35 +154,18 @@ struct MacBookView: View {
     // MARK: - Closed Lid (outer shell, seen from above)
 
     private var closedLid: some View {
-        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
         let dark = colorScheme == .dark
+        let shape = ClosedLidShape(inset: 11.5)
+        let top = dark ? Color(red: 0.25, green: 0.25, blue: 0.28) : Color(red: 0.22, green: 0.22, blue: 0.24)
+        let bottom = dark ? Color(red: 0.16, green: 0.16, blue: 0.18) : Color(red: 0.12, green: 0.12, blue: 0.14)
         return ZStack {
-            shape.fill(
-                LinearGradient(
-                    colors: dark
-                        ? [Color(red: 0.24, green: 0.24, blue: 0.27), Color(red: 0.15, green: 0.15, blue: 0.17)]
-                        : [Color(red: 0.21, green: 0.21, blue: 0.23), Color(red: 0.12, green: 0.12, blue: 0.14)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            // soft sheen along the front edge
-            shape.fill(
-                LinearGradient(
-                    colors: [Color.white.opacity(0.10), Color.clear],
-                    startPoint: .top,
-                    endPoint: .center
-                )
-            )
-            shape.strokeBorder(Color.white.opacity(dark ? 0.20 : 0.12), lineWidth: 0.5)
-            // thumb notch on the front edge
-            Capsule()
-                .fill(Color.black.opacity(0.45))
-                .frame(width: 21, height: 2)
-                .offset(y: 12)
+            shape.fill(LinearGradient(colors: [top, bottom], startPoint: .top, endPoint: .bottom))
+            shape.stroke(bottom, style: StrokeStyle(lineWidth: 1.6, lineJoin: .round))
+            shape.fill(LinearGradient(colors: [Color.white.opacity(0.10), Color.clear], startPoint: .top, endPoint: .center))
+            shape.stroke(Color.white.opacity(dark ? 0.18 : 0.10), style: StrokeStyle(lineWidth: 0.5, lineJoin: .round))
         }
-        .frame(width: 140, height: 29)
-        .shadow(color: Color.black.opacity(dark ? 0.5 : 0.26), radius: 4.5, y: 2.5)
+        .frame(width: 138, height: 23.5)
+        .shadow(color: Color.black.opacity(dark ? 0.5 : 0.24), radius: 4.5, y: 2.5)
     }
 
     // MARK: - Space Black Display Lid
@@ -553,6 +534,23 @@ struct MacBookView: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
+        }
+    }
+}
+
+
+/// The closed lid seen from the same angle as the open laptop: it lies on the deck, so it has the
+/// same trapezoid as the keyboard deck (narrow at the hinge, wide at the front edge).
+private struct ClosedLidShape: Shape {
+    let inset: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX + inset, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.closeSubpath()
         }
     }
 }
